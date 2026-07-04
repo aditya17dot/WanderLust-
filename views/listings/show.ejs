@@ -1,24 +1,68 @@
-<% layout("./layouts/boilerplate.ejs") -%>
 <% layout("/layouts/boilerplate") %>
-<div class="row mt-3">
-  <div class="col-8 offset-2">
-    
-    <h3>Listing Details:</h3>
-    
-    <img src="<%= listing.image.url %>" class="show-img" alt="listing_image" />
-    
-    <div class="listing-details">
-      <p><b><%= listing.title %></b></p>
-      <p><%= listing.description %></p>
-      <p>&#8377; <%= listing.price.toLocaleString("en-IN") %></p>
-      <p><%= listing.location %></p>
-      <p><%= listing.country %></p>
-    </div>
 
-    <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark">Edit</a>
-    <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="d-inline">
-      <button class="btn btn-danger">Delete</button>
+<div class="row mt-3">
+  <!-- Title Section -->
+  <div class="col-6 offset-3">
+    <h3><%= listing.title %></h3>
+  </div> 
+
+  <!-- Image and Description Card -->
+  <div class="card col-6 offset-3 show-card listing-card">
+    <img src="<%= listing.image.url %>" class="show-img" alt="listing_image" />
+    <div class="card-body">
+      <p class="card-text"><i><%= listing.owner.username %></i></p>
+      <p class="card-text"><%= listing.description %></p>
+      <p class="card-text">&#8377; <%= listing.price?.toLocaleString("en-IN") %></p>
+      <p class="card-text"><%= listing.location %></p>
+      <p class="card-text"><%= listing.country %></p>
+    </div>
+  </div>
+
+  <!-- Action Buttons (Edit & Delete) -->
+  <div class="col-6 offset-3 mb-3 mt-2">
+    <div class="btns d-flex flex-row align-items-center gap-3">
+      <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark col-auto px-4">Edit</a>
+      <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="m-0">
+        <button class="btn btn-danger px-4">Delete</button>
+      </form>
+    </div>
+  </div>
+   
+  <!-- Leave a Review & All Reviews Section -->
+  <div class="col-6 offset-3 mb-3">
+    <hr />
+    <h4>Leave a Review</h4>
+    <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation">
+      <div class="mb-3 mt-3"> 
+        <label for="rating" class="form-label">Rating</label>
+        <input type="range" min="1" max="5" id="rating" name="review[rating]" class="form-range" />
+      </div>
+      <div class="mb-3 mt-3">
+        <label for="comment" class="form-label">Comments</label>
+        <textarea name="review[comment]" id="comment" cols="30" rows="5" class="form-control" required></textarea>
+        <div class="invalid-feedback"><i>Please Add Some Comments for Review</i></div>
+      </div>
+      <button class="btn btn-outline-dark">Submit</button>
     </form>
 
-  </div>
+    <hr />
+    <p><b>All Reviews</b></p>
+    
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+      <% for(review of listing.reviews) { %>
+        <div class="col">
+          <div class="card h-100 p-2"> 
+            <div class="card-body">
+              <h5 class="card-title">Aditya Tompe</h5>
+              <p class="card-text"><%= review.comment %></p>
+              <p class="card-text"><%= review.rating %> stars</p>
+              <form action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST" class="mb-3">
+                <button class="btn btn-sm btn-danger">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div> 
 </div>
